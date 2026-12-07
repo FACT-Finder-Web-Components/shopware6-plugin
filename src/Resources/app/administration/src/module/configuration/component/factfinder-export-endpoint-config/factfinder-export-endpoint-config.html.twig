@@ -1,0 +1,34 @@
+{% block factfinder_export_endpoint_config %}
+<div class="factfinder-export-endpoint-config">
+    <mt-checkbox
+        :checked="isEnabled"
+        :disabled="disabled"
+        :label="$t('configuration.exportEndpoint.enabledLabel')"
+        :help-text="$t('configuration.exportEndpoint.enabledHelpText')"
+        @update:checked="onUpdateEnabled"
+    />
+
+    <div
+        v-if="isEnabled"
+        class="factfinder-export-endpoint-config__credentials"
+    >
+        <mt-text-field
+            :model-value="username"
+            :disabled="disabled"
+            :label="$t('configuration.exportEndpoint.usernameLabel')"
+            :placeholder="$t('configuration.exportEndpoint.usernamePlaceholder')"
+            autocomplete="off"
+            @update:model-value="onUpdateUsername"
+        />
+
+        <mt-password-field
+            :model-value="password"
+            :disabled="disabled"
+            :label="$t('configuration.exportEndpoint.passwordLabel')"
+            :placeholder="$t('configuration.exportEndpoint.passwordPlaceholder')"
+            autocomplete="new-password"
+            @update:model-value="onUpdatePassword"
+        />
+    </div>
+</div>
+{% endblock %}

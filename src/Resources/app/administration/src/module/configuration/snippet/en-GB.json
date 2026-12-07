@@ -14,6 +14,14 @@
     },
     "testFtpConnection": {
       "testConnection": "Test FTP/SFTP Connection"
+    },
+    "exportEndpoint": {
+      "enabledLabel": "Enable Product Export HTTP Endpoint",
+      "enabledHelpText": "Exposes the generated product CSV export file via HTTP Basic Authentication for this sales channel.",
+      "usernameLabel": "Basic Auth Username",
+      "usernamePlaceholder": "Enter username...",
+      "passwordLabel": "Basic Auth Password",
+      "passwordPlaceholder": "Enter password..."
     }
   }
 }

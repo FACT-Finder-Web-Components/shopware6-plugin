@@ -20,6 +20,7 @@ modifications in order to fit their needs. For more advanced features please che
 - [Features Settings](#features-settings)
 - [Export Settings](#export-settings)
     - [Price Columns Format](#price-columns-format)
+    - [Product Export HTTP Endpoint](#product-export-http-endpoint)
 - [Upload Settings](#upload-settings)
 - [Import Settings](#import-settings)
 - [Automatic Export Settings](#automatic-export-settings)
@@ -35,6 +36,7 @@ modifications in order to fit their needs. For more advanced features please che
     - [CLI](#cli)
     - [Selecting Categories for CMS Export](#selecting-categories-for-cms-export)
     - [Exporting from Admin Panel](#exporting-from-admin-panel)
+    - [Downloading Product Export via HTTP](#downloading-product-export-via-http)
 - [Web Components Integration](#web-components-integration)
     - [Web Components Documentation](#web-components-documentation)
     - [Including Scripts](#including-scripts)
@@ -171,6 +173,10 @@ Here you can disabled them, if you do not use utilize this part of FACT-Finder f
 
 ![Export Settings](docs/assets/export-settings.png "Export Settings")
 
+* Product Export HTTP Endpoint - allows you to expose the generated product CSV export file over HTTP for a given sales channel:
+  * Enable Product Export HTTP Endpoint - enables or disables the HTTP download endpoint for the selected sales channel.
+  * Basic Auth Username - username required for HTTP Basic Authentication (visible only when the endpoint is enabled).
+  * Basic Auth Password - password required for HTTP Basic Authentication (visible only when the endpoint is enabled).
 * Select Filter Attributes which should be ignored - product properties selected here will not be
   exported. By default, all properties are being exported.
   **Note:** Variant products properties which are part of the configuration will ignore that settings.
@@ -184,6 +190,14 @@ Here you can disabled them, if you do not use utilize this part of FACT-Finder f
 
 If `Export prices in all currencies` setting is set to true, price columns will be exported in followed pattern
 `Price_[currency ISO code]` i.e. `Price_De`
+
+#### Product Export HTTP Endpoint
+
+When `Enable Product Export HTTP Endpoint` is enabled for a sales channel and both `Basic Auth Username` and `Basic Auth Password` are configured, the previously generated product feed CSV file (`var/factfinder/export.products.{channel}.csv`) can be downloaded via HTTP instead of (or in addition to) uploading it via FTP/SFTP.
+
+This setting can be configured separately for each sales channel. For usage details, URL format, and HTTP status codes see [Downloading Product Export via HTTP](#downloading-product-export-via-http).
+
+**Note:** Both `Basic Auth Username` and `Basic Auth Password` must be non-empty. If either field is left blank, all requests to the endpoint will be rejected with `401 Unauthorized`.
 
 ## Upload Settings
 
@@ -401,6 +415,30 @@ Export can be done for:
 `Create Export` Send a message to a bus which then might be consumed automatically by an admin worker (if enabled)
 or by CLI worker. More information about messaging you can find in official Shopware [documentation](https://developer.shopware.com/docs/guides/hosting/infrastructure/message-queue)
 
+#### Downloading Product Export via HTTP
+
+As an alternative to FTP/SFTP upload, the plugin provides an HTTP endpoint that allows FACT-Finder® (or any external system) to download an already generated product CSV feed file directly from your Shopware instance.
+
+Before using the endpoint, enable `Product Export HTTP Endpoint` and configure `Basic Auth Username` and `Basic Auth Password` in [Export Settings](#product-export-http-endpoint) for the desired sales channel.
+
+Endpoint URL:
+
+    GET https://your-shop-domain/api/fact-finder/export/products/{channel}
+
+Where `{channel}` is the FACT-Finder® channel name configured in [Main Settings](#main-settings) for the sales channel.
+
+The endpoint is protected exclusively with HTTP Basic Authentication and does not require a Shopware API OAuth token. Example request using `curl`:
+
+    curl -u "username:password" https://your-shop-domain/api/fact-finder/export/products/{channel} -o export.products.{channel}.csv
+
+**Note:** This endpoint only serves an already generated file from `var/factfinder/export.products.{channel}.csv` and does **not** trigger the export process automatically. Make sure the product export file has been generated and saved locally beforehand (for example using the CLI export command).
+
+Possible HTTP responses:
+
+* `200 OK` - returns the CSV file (`Content-Type: text/csv; charset=UTF-8`, `Content-Disposition: attachment; filename="export.products.{channel}.csv"`).
+* `401 Unauthorized` - returned with `WWW-Authenticate: Basic` header when credentials are missing, invalid, or not configured.
+* `404 Not Found` - returned when the channel does not match any sales channel, the HTTP endpoint is disabled for that channel, or the export CSV file does not exist on disk.
+
 
 ## Web Components Integration
 
@@ -487,10 +525,11 @@ The entire plugin configuration must be placed in `All Sales Channels`:
 
 ![sales-channels-management.png](docs/assets/sales-channels-management.png)
 
-There are only two fields that can be defined for each sales channel separately:
+There are three fields that can be defined for each sales channel separately:
 
 - `Channel` - you can define different data comes from FACT-Finder®, especially in the case of multi-language stores
 - `Disable FactFinder Web Components on frontend?` - allows you to disable FACT-Finder® Web Components integration on the frontend. With this option you can use our plugin only on the sales channels you want.
+- `Product Export HTTP Endpoint` - allows you to enable the HTTP product export download endpoint and configure its Basic Auth credentials separately for each sales channel.
 
 ## Modifications Examples
 

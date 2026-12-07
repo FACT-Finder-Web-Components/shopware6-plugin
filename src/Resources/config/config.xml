@@ -186,6 +186,12 @@
     <card>
         <title>Export Settings</title>
 
+        <component name="factfinder-export-endpoint-config">
+            <name>exportEndpointConfig</name>
+            <label>Product Export HTTP Endpoint</label>
+            <label lang="de-DE">HTTP-Endpunkt für Produktexport</label>
+        </component>
+
         <component name="sw-entity-multi-id-select">
             <name>disabledPropertyGroups</name>
             <entity>property_group</entity>
@@ -205,7 +211,6 @@
             <label>Export Prices for all Currencies</label>
             <label lang="de-DE">Exportpreise für alle Währungen</label>
         </input-field>
-
     </card>
 
     <card>
