@@ -1,4 +1,8 @@
 # Changelog
+## Unreleased
+### Add
+- Add HTTP product export feature with Basic Auth credentials
+
 ## [v7.5.0] - 2026.10.01
 ### Add
 - Add support for PHP 8.5

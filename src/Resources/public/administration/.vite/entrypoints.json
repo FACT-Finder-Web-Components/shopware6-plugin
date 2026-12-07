@@ -3,11 +3,11 @@
   "entryPoints": {
     "omikron-fact-finder": {
       "css": [
-        "/bundles/omikronfactfinder/administration/assets/omikron-fact-finder-CvZ24pll.css"
+        "/bundles/omikronfactfinder/administration/assets/omikron-fact-finder-CLZAHvA4.css"
       ],
       "dynamic": [],
       "js": [
-        "/bundles/omikronfactfinder/administration/assets/omikron-fact-finder-CF_Xxkq4.js"
+        "/bundles/omikronfactfinder/administration/assets/omikron-fact-finder-mygCIlIz.js"
       ],
       "legacy": false,
       "preload": []

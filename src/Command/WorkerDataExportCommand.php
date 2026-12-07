@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Omikron\FactFinder\Shopware6\Command;
 
 use Omikron\FactFinder\Shopware6\Communication\PushImportService;
-use Omikron\FactFinder\Shopware6\Config\Communication;
-use Omikron\FactFinder\Shopware6\Export\ChannelTypeNamingStrategy;
 use Omikron\FactFinder\Shopware6\Export\CurrencyFieldsProvider;
 use Omikron\FactFinder\Shopware6\Export\Data\Entity\BrandEntity;
 use Omikron\FactFinder\Shopware6\Export\Data\Entity\CategoryEntity;
 use Omikron\FactFinder\Shopware6\Export\Data\Entity\CmsPageEntity;
 use Omikron\FactFinder\Shopware6\Export\Data\Entity\ProductEntity;
+use Omikron\FactFinder\Shopware6\Export\ExportFilePathProvider;
 use Omikron\FactFinder\Shopware6\Export\FeedFactory;
 use Omikron\FactFinder\Shopware6\Export\Field\FieldInterface;
 use Omikron\FactFinder\Shopware6\Export\FieldsProvider;
@@ -69,9 +68,8 @@ class WorkerDataExportCommand extends Command
         private readonly EntityRepository $languageRepository,
         private readonly CurrencyFieldsProvider $currencyFieldsProvider,
         private readonly FieldsProvider $fieldProviders,
-        private readonly Communication $communication,
         private readonly array $productsColumnsBase,
-        private readonly string $kernelProjectDir,
+        private readonly ExportFilePathProvider $filePathProvider,
     ) {
         $this->file = tmpfile();
         parent::__construct();
@@ -113,7 +111,7 @@ class WorkerDataExportCommand extends Command
      */
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $saveFile = false;
+        $saveFile = true; // Need for HTTP export
 
         if ($input->isInteractive()) {
             $helper = $this->getHelper('question');
@@ -308,18 +306,17 @@ class WorkerDataExportCommand extends Command
      */
     private function createFile(string $exportType, string $salesChannelId)
     {
-        $dir = $this->kernelProjectDir . '/var/factfinder';
+        $dir = $this->filePathProvider->getExportDirectory();
 
         if (!is_dir($dir)) {
-            mkdir($dir);
+            mkdir($dir, 0777, true);
         }
 
         if (!is_writable($dir)) {
             throw new \Exception('Directory ' . $dir . ' is not writable. Aborting');
         }
 
-        $channelId  = $this->communication->getChannel($salesChannelId);
-        $filename   = $dir . DIRECTORY_SEPARATOR . (new ChannelTypeNamingStrategy())->createFeedFileName($exportType, $channelId);
+        $filename   = $this->filePathProvider->getFilePath($exportType, $salesChannelId);
         $this->file = fopen($filename, 'w+');
 
         return $this->file;

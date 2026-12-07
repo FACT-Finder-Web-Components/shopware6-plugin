@@ -138,9 +138,12 @@
         <service id="Omikron\FactFinder\Shopware6\Export\Field\FilterAttributes">
             <tag name="factfinder.export.cached_product_entity"/>
         </service>
+        <service id="Omikron\FactFinder\Shopware6\Export\NamingStrategyInterface"
+                 alias="Omikron\FactFinder\Shopware6\Export\ChannelTypeNamingStrategy" />
         <service id="Omikron\FactFinder\Shopware6\Api\UiFeedExportController" />
         <service id="Omikron\FactFinder\Shopware6\Api\UpdateFieldRolesController" />
         <service id="Omikron\FactFinder\Shopware6\Api\TestConnectionController" />
+        <service id="Omikron\FactFinder\Shopware6\Api\ProductExportDownloadController" />
 
         <service id="Omikron\FactFinder\Shopware6\Storefront\Controller\AddToCartController" public="true">
             <argument type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService"/>
