@@ -11,7 +11,24 @@ export default class TrackingPlugin extends Plugin
     registerEvents()
     {
         window.PluginManager.getPluginInstances('AddToCart')
-              .forEach(pluginInstance => pluginInstance.$emitter.subscribe('beforeFormSubmit', this.trackAddToCart.bind(this)));
+            .forEach(pluginInstance => {
+                const pendingTrackings = [];
+
+                pluginInstance.$emitter.subscribe('beforeFormSubmit', (event) => {
+                    this.captureAddToCartData(event, pendingTrackings);
+                });
+
+                const onAddToCartComplete = () => {
+                    const trackingData = pendingTrackings.shift();
+
+                    if (trackingData) {
+                        this.trackAddToCart(trackingData);
+                    }
+                };
+
+                pluginInstance.$emitter.subscribe('openOffCanvasCart', onAddToCartComplete);
+                pluginInstance.$emitter.subscribe('addToCartWithoutOffcanvas', onAddToCartComplete);
+            });
     }
 
     getQuantity(data)
@@ -29,45 +46,49 @@ export default class TrackingPlugin extends Plugin
         }
     }
 
-    async trackAddToCart(event)
+    captureAddToCartData(event, pendingTrackings)
     {
         try {
             const productNumberInput = DomAccessHelper.querySelector(event.target, '[name="product-number"]');
             const quantity = this.getQuantity(event.target);
 
-            waitForFactFinder().then(factfinder => {
-                factfinder.request.records({ productNumber: [productNumberInput.value]}).then((result) => {
-                    const product = result.records[0];
-
-                    if (!product) {
-                        return;
-                    }
-
-                    const getUserId = factfinder.config.get().ffParams ? factfinder.config.get().ffParams.userId : undefined;
-
-                    let cartObj = {
-                        id: product.ProductNumber,
-                        masterId: product.Master,
-                        price: product.Price,
-                        title: product.Name,
-                        count: quantity,
-                        sid: JSON.parse(localStorage.ffwebco).sid,
-                    }
-
-                    if (getUserId) {
-                        cartObj.userId = getUserId;
-                    }
-
-                    factfinder.tracking.cart([cartObj]);
-                })
+            pendingTrackings.push({
+                productNumber: productNumberInput.value,
+                quantity,
             });
         } catch (err) {
             // Do nothing - product number does not exist which means that adding to the cart is not done by record from FF
         }
+    }
 
+    async trackAddToCart({ productNumber, quantity })
+    {
+        waitForFactFinder().then(factfinder => {
+            factfinder.request.records({ productNumber: [productNumber] }).then((result) => {
+                const product = result.records[0];
 
+                if (!product) {
+                    return;
+                }
 
+                const getUserId = factfinder.config.get().ffParams ? factfinder.config.get().ffParams.userId : undefined;
 
+                let cartObj = {
+                    id: product.ProductNumber,
+                    masterId: product.Master,
+                    price: product.Price,
+                    title: product.Name,
+                    count: quantity,
+                    sid: JSON.parse(localStorage.ffwebco).sid,
+                };
+
+                if (getUserId) {
+                    cartObj.userId = getUserId;
+                }
+
+                factfinder.tracking.cart([cartObj]);
+            });
+        });
     }
 }
 
