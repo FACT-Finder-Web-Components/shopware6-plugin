@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## [v7.6.0] - 2026.12.10
 ### Add
 - Add HTTP product export feature with Basic Auth credentials
 
@@ -603,6 +603,7 @@
 ## [v1.0.0] - 2021.06.29
 Initial module release. Includes Web Components v4.0.3
 
+[v7.6.0]: https://github.com/FACT-Finder-Web-Components/shopware6-plugin/releases/tag/v7.6.0
 [v7.5.0]: https://github.com/FACT-Finder-Web-Components/shopware6-plugin/releases/tag/v7.5.0
 [v7.4.0]: https://github.com/FACT-Finder-Web-Components/shopware6-plugin/releases/tag/v7.4.0
 [v7.3.1]: https://github.com/FACT-Finder-Web-Components/shopware6-plugin/releases/tag/v7.3.1
