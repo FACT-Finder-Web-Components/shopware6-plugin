@@ -3,6 +3,9 @@
 ### Add
 - Add HTTP product export feature with Basic Auth credentials
 
+### Change
+- Upgrade Web Components version to v5.3.2
+
 ## [v7.5.0] - 2026.10.01
 ### Add
 - Add support for PHP 8.5
