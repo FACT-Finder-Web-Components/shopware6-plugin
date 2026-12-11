@@ -2,7 +2,9 @@
   "configuration": {
     "updateFieldRoles": {
       "update": "Update Field Roles",
-      "successMessage": "Updated Field Roles successfully. Please check if values are correct"
+      "successMessage": "Updated Field Roles successfully. Please check if values are correct",
+      "errorTitle": "Field Roles update failed",
+      "errorMessage": "Could not update Field Roles. Please save your configuration and check the error logs for more information."
     },
     "testConnection": {
       "success": "Connection successfully established.",

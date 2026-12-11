@@ -1,4 +1,9 @@
 # Changelog
+## Unreleased
+### Change
+- Update field roles use now API key for authentication instead of username and password
+- Update plugin icon to new Fact-Finder logo
+
 ## [v7.6.0] - 2026.12.10
 ### Add
 - Add HTTP product export feature with Basic Auth credentials

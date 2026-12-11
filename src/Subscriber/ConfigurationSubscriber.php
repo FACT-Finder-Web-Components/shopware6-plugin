@@ -63,7 +63,7 @@ readonly class ConfigurationSubscriber implements EventSubscriberInterface
 
         if ($page->hasExtension('factfinder') === false) {
             $page->addExtension('factfinder', new ArrayEntity([
-                'field_roles'             => $this->config->getFieldRoles($salesChannelId) ?: $this->fieldRoles,
+                'field_roles'             => $this->getFieldRoles($salesChannelId),
                 'communication'           => $communicationConfig,
                 'trackingSettings'        => $this->extensionConfig->getTrackingSettings(),
                 'redirectMapping'         => (string) $this->extensionConfig->getRedirectMapping(),
@@ -126,6 +126,17 @@ readonly class ConfigurationSubscriber implements EventSubscriberInterface
         }
 
         return $this->config->getServerUrl();
+    }
+
+    private function getFieldRoles(string $salesChannelId): array
+    {
+        $configuredRoles = $this->config->getFieldRoles($salesChannelId);
+
+        if (array_filter($configuredRoles, static fn ($value): bool => $value !== null && $value !== '') !== []) {
+            return $configuredRoles;
+        }
+
+        return $this->fieldRoles;
     }
 
     private function getCommunicationAttributes(array $communicationConfig): array

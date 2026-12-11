@@ -173,4 +173,60 @@ class ConfigurationSubscriberSpec extends ObjectBehavior
             new \Exception(sprintf('Unable to get page from event %s.', get_class($event->getWrappedObject())))
         );
     }
+
+    public function it_will_fallback_to_default_field_roles_when_configured_roles_are_all_null(
+        Communication $communication,
+        ExtensionConfig $extensionConfig,
+        RouterInterface $router,
+        GenericPageLoadedEvent $event,
+        SalesChannelContext $salesChannelContext,
+        SalesChannelEntity $salesChannel,
+        CustomerEntity $customer,
+        CurrencyEntity $currency,
+        Request $request,
+        Page $page
+    ): void {
+        $defaultFieldRoles = [
+            'price'         => 'Price',
+            'productNumber' => 'ProductNumber',
+        ];
+        $this->beConstructedWith($communication, $extensionConfig, $router, $defaultFieldRoles, [], 'CategoryPath');
+
+        $event->getSalesChannelContext()->willReturn($salesChannelContext);
+        $salesChannelContext->getCustomer()->willReturn($customer);
+        $customer->getId()->willReturn(1);
+        $salesChannelContext->getCurrency()->willReturn($currency);
+        $currency->getIsoCode()->willReturn('EUR');
+        $salesChannelContext->getSalesChannel()->willReturn($salesChannel);
+        $salesChannel->getId()->willReturn('main_sales_channel');
+        $communication->getVersion()->willReturn(Version::NG);
+        $communication->getApiVersion()->willReturn('v5');
+        $communication->getApiKey()->willReturn('abc-123');
+        $communication->isSsrActive()->willReturn(false);
+        $communication->isProxyEnabled()->willReturn(false);
+        $communication->isCartBtnEnabled()->willReturn(false);
+        $communication->supportAtlasAi()->willReturn(false);
+        $communication->getFactFinderFeatures()->willReturn([]);
+        $communication->getChannel('main_sales_channel')->willReturn('some_ff_channel');
+        $communication->getFieldRoles('main_sales_channel')->willReturn([
+            'price'         => null,
+            'productNumber' => null,
+        ]);
+        $event->getRequest()->willReturn($request);
+        $request->get('_route', Argument::any())->willReturn('factfinder');
+        $request->getLocale()->willReturn('en');
+        $request->isXmlHttpRequest()->willReturn(false);
+        $event->getPage()->willReturn($page);
+
+        $page->hasExtension('factfinder')->willReturn(false);
+        $page->addExtension(
+            'factfinder',
+            new LogicalAndToken([
+                new TypeToken(ArrayEntity::class),
+                Argument::withEntry('field_roles', $defaultFieldRoles),
+            ])
+        )->shouldBeCalled();
+
+        $this->onPageLoaded($event);
+    }
 }
