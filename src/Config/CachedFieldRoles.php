@@ -33,7 +33,12 @@ class CachedFieldRoles implements FieldRolesInterface
             return $item->get();
         }
 
-        $fieldRoles = $this->decorated->getRoles($salesChannelId);
+        try {
+            $fieldRoles = $this->decorated->getRoles($salesChannelId);
+        } catch (\Exception) {
+            return $this->defaultFieldRoles;
+        }
+
         $item->set($fieldRoles);
         $this->cache->save($item);
 

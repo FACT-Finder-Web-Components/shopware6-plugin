@@ -53,4 +53,31 @@ class FieldRolesSpec extends ObjectBehavior
 
         $this->getRoles(Argument::any())->shouldReturn($expected);
     }
+
+    public function it_should_throw_when_channel_is_empty(Communication $communication): void
+    {
+        $communication->getChannel('sc-1')->willReturn('');
+
+        $this->shouldThrow(\RuntimeException::class)->during('getRoles', ['sc-1']);
+    }
+
+    public function it_should_throw_when_search_returns_no_field_roles(
+        Search $search,
+        Communication $communication
+    ): void {
+        $communication->getChannel('sc-1')->willReturn('some_channel');
+        $search->search('some_channel', '*')->willReturn([]);
+
+        $this->shouldThrow(\RuntimeException::class)->during('getRoles', ['sc-1']);
+    }
+
+    public function it_should_propagate_exception_when_search_fails(
+        Search $search,
+        Communication $communication
+    ): void {
+        $communication->getChannel('sc-1')->willReturn('some_channel');
+        $search->search('some_channel', '*')->willThrow(new \RuntimeException('Unauthorized'));
+
+        $this->shouldThrow(\RuntimeException::class)->during('getRoles', ['sc-1']);
+    }
 }

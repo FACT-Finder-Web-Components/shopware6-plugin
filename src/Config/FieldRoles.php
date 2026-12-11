@@ -20,14 +20,26 @@ readonly class FieldRoles implements FieldRolesInterface
 
     public function getRoles(?string $salesChannelId): array
     {
-        try {
-            $searchResult = $this->search->search($this->communication->getChannel($salesChannelId), '*');
-            $fieldRoles   = $searchResult['fieldRoles'] ?? [];
-        } catch (\Exception $e) {
-            $fieldRoles = [];
+        $channel = $this->communication->getChannel($salesChannelId);
+
+        if ($channel === '') {
+            throw new \RuntimeException(sprintf('FACT-Finder channel is not configured for sales channel "%s".', (string) $salesChannelId));
         }
 
-        return $this->map($fieldRoles);
+        $searchResult = $this->search->search($channel, '*');
+        $fieldRoles   = $searchResult['fieldRoles'] ?? [];
+
+        if (!is_array($fieldRoles) || $fieldRoles === []) {
+            throw new \RuntimeException(sprintf('FACT-Finder did not return any field roles for channel "%s".', $channel));
+        }
+
+        $mappedRoles = $this->map($fieldRoles);
+
+        if (array_filter($mappedRoles, static fn ($value): bool => $value !== null && $value !== '') === []) {
+            throw new \RuntimeException(sprintf('FACT-Finder returned empty field roles for channel "%s".', $channel));
+        }
+
+        return $mappedRoles;
     }
 
     public function update(array $fieldRoles, ?string $salesChannelId): void

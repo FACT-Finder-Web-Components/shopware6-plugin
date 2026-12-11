@@ -2,7 +2,9 @@
   "configuration": {
     "updateFieldRoles": {
       "update": "Feldrollen aktualisieren",
-      "successMessage": "Feldrollen erfolgreich aktualisiert. Bitte prüfen Sie, ob die Werte korrekt sind"
+      "successMessage": "Feldrollen erfolgreich aktualisiert. Bitte prüfen Sie, ob die Werte korrekt sind",
+      "errorTitle": "Aktualisierung der Feldrollen fehlgeschlagen",
+      "errorMessage": "Die Feldrollen konnten nicht aktualisiert werden. Bitte speichern Sie Ihre Konfiguration und prüfen Sie die Fehlerprotokolle für weitere Informationen."
     },
     "testConnection": {
       "success": "Verbindung erfolgreich hergestellt.",
